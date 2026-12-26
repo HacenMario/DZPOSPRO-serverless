@@ -14,10 +14,13 @@ const crypto = require('crypto');
 
 const BUCKET_NAME = 'dzpos_uploads';
 let bucket = null;
+let bucketDb = null; // v4.6.1 — invalidate the cache if the native Db handle changes (reconnect to another URI)
 
 function getBucket() {
-    if (!bucket) {
-        bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: BUCKET_NAME });
+    const db = mongoose.connection.db;
+    if (!bucket || bucketDb !== db) {
+        bucket = new mongoose.mongo.GridFSBucket(db, { bucketName: BUCKET_NAME });
+        bucketDb = db;
     }
     return bucket;
 }

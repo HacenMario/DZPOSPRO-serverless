@@ -5,11 +5,17 @@
 // (all of which cannot live inside a Lambda). This file is mapped by
 // vercel.json to handle /api/* and /uploads/*.
 //
-// Cold-start: the first request awaits the DB bootstrap promise — mongoose
-// bufferTimeoutMS is 2s, too short for a fresh connection from a cold Lambda.
+// v4.6.1 — DB readiness is re-checked on EVERY invocation
+// (backend/config/db.js → ensureDBConnected):
+//   • connected (warm instance)   → instant, zero cost
+//   • connecting (cold start)     → the request awaits the connection
+//   • failed / dropped (bad cold start, idle socket killed by Atlas or
+//     Vercel between invocations) → a fresh connect attempt with retry,
+//     instead of failing every query with a buffering timeout.
 const app = require('../backend/server');
+const { ensureDBConnected } = require('../backend/config/db');
 
 module.exports = async (req, res) => {
-    try { await app.dzposDbReady; } catch (_) { /* connectDB never rejects */ }
+    try { await ensureDBConnected(); } catch (_) { /* fail-soft: routes respond with a clear error */ }
     return app(req, res);
 };

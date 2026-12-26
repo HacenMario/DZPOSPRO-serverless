@@ -30,7 +30,7 @@ try { compression = require('compression'); } catch (e) { /* not installed */ }
 try { morgan = require('morgan'); } catch (e) { /* not installed */ }
 try { mongoSanitize = require('express-mongo-sanitize'); } catch (e) { /* not installed */ }
 
-const { connectDB, getConnectionState, mongoose } = require('./config/db');
+const { connectDB, ensureDBConnected, getConnectionState, mongoose } = require('./config/db');
 const { getTranslation } = require('./config/i18n');
 const logger = require('./utils/logger');
 const languageMiddleware = require('./middleware/language');
@@ -418,13 +418,15 @@ if (require.main === module) {
     process.on('SIGINT', () => shutdown('SIGINT'));
 } else {
     // ===== v4.6 serverless boot (Vercel) =====
-    // DB bootstrap runs at import (cold start); api/index.js awaits the
-    // promise before the first request so buffered queries never time out.
+    // DB bootstrap starts at import (cold start). v4.6.1: the boot uses the
+    // retrying ensureDBConnected(), and api/index.js re-checks readiness on
+    // EVERY invocation — a failed/dropped cold connect no longer leaves the
+    // Lambda dead (the v4.6.0 "buffering timed out after 2000ms" bug).
     // Socket.io and node-cron do not exist here by design.
     app.dzposServerless = true;
     app.dzposDbReady = (async () => {
         try {
-            await connectDB();
+            await ensureDBConnected();
         } catch (e) {
             logger.warn(`DB unavailable at boot — continuing without it: ${e.message}`);
             return;

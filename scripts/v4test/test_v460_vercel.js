@@ -51,9 +51,9 @@ function ok(name, cond, extra) {
     ok('VERCEL_DEPLOYMENT.md موجود', fs.existsSync(path.join(ROOT, 'VERCEL_DEPLOYMENT.md')));
     const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const bpkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'backend', 'package.json'), 'utf8'));
-    ok('الإصدار 4.6.0 (package.json ×2 + sw + config)', pkg.version === '4.6.0' && bpkg.version === '4.6.0'
-        && fs.readFileSync(path.join(ROOT, 'frontend', 'sw.js'), 'utf8').includes("VERSION = 'v4.6.0'")
-        && fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'config.js'), 'utf8').includes("DZPOS_VERSION = '4.6.0'"));
+    ok('الإصدار 4.6.0 (package.json ×2 + sw + config)', pkg.version === '4.6.1' && bpkg.version === '4.6.1'
+        && fs.readFileSync(path.join(ROOT, 'frontend', 'sw.js'), 'utf8').includes("VERSION = 'v4.6.1'")
+        && fs.readFileSync(path.join(ROOT, 'frontend', 'js', 'config.js'), 'utf8').includes("DZPOS_VERSION = '4.6.1'"));
 
     // ---------- A) serverless mode ----------
     console.log('\n— الوضع السيرفرلِس (VERCEL=1) —');
